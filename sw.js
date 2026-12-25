@@ -1,14 +1,15 @@
 /* CarCare Studio PWA — increment VERSION on each release. */
-const VERSION = '1.7.0';
+const VERSION = '1.8.0';
 const ROOT = new URL(self.registration.scope);
 const PREFIX = 'carcare-pwa:' + ROOT.pathname + ':';
 const CACHE = PREFIX + VERSION;
 const paths = ['./index.html','./manifest.webmanifest','./icons/icon-180.png','./icons/icon-192.png','./icons/icon-512.png','./icons/maskable-512.png'];
+paths.push(...["./vendor/pdfjs/iccs/CGATS001Compat-v2-micro.icc","./vendor/pdfjs/pdf.min.js","./vendor/pdfjs/pdf.worker.min.js","./vendor/pdfjs/resources.js","./vendor/pdfjs/wasm/jbig2.wasm","./vendor/pdfjs/wasm/openjpeg.wasm","./vendor/pdfjs/wasm/openjpeg_nowasm_fallback.js","./vendor/pdfjs/wasm/qcms_bg.wasm"]);
 const assets = paths.map(path => new URL(path,ROOT).href);
 const shell = assets[0];
 self.addEventListener('install', event => {
   // Only publish a complete release. Let existing sessions finish before activating updates.
-  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(assets.map(url => new Request(url,{cache:'reload'})))));
+  event.waitUntil((async()=>{const cache=await caches.open(CACHE);for(let i=0;i<assets.length;i+=20)await cache.addAll(assets.slice(i,i+20).map(url=>new Request(url,{cache:'reload'})));})());
 });
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
